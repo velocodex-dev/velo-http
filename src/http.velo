@@ -2,26 +2,26 @@
 //
 // This module is the base `pkg:http` module; package siblings add higher
 // layers: server.velo (routes/static/keep-alive/worker pool), ws.velo
-// (server-side RFC 6455 WebSocket), dns.velo (hosts/UDP DNS), dan https.velo
-// (TLS 1.3 di atas pkg:crypto).
+// (server-side RFC 6455 WebSocket), dns.velo (hosts/UDP DNS), and https.velo
+// (TLS 1.3 on top of pkg:crypto).
 //
 // What this module provides:
 //   * codec     Request/Response values, Headers, chunked bodies, URL/query,
 //               params, multipart, cookies, conditional/range helpers, dates
 //   * server    listen/accept, read_request (unbuffered + buffered Reader),
 //               send_response/send_head/chunk, streaming Body
-//   * client    exchange/get/post (convenience loopback ke 127.0.0.1)
-//   * gzip      http_decode_body men-decode Content-Encoding: gzip lewat gzip.velo
+//   * client    exchange/get/post (loopback convenience to 127.0.0.1)
+//   * gzip      http_decode_body decodes Content-Encoding: gzip via gzip.velo
 //
 // Deliberate limits of this module:
-//   * HTTP/1.1 only; tidak ada HTTP/2 atau pipelining.
-//   * Tidak ada TLS di dalam modul ini (pakai pkg:http/https), tidak ada
-//     kompresi request/encode (decode gzip tersedia).
-//   * http_exchange/http_get/http_post hardwired ke loopback 127.0.0.1;
-//     std:net menyediakan net_connect_to(ipv4, port) untuk alamat eksplisit
-//     dan paket ini menyediakan resolver DNS di pkg:http/dns.
-//   * Header/body sizes dibatasi (HTTP_MAX_HEAD / HTTP_MAX_BODY dan Limits)
-//     agar peer hostile tidak menumbuhkan arena tanpa batas.
+//   * HTTP/1.1 only; no HTTP/2 or pipelining.
+//   * No TLS in this module (use pkg:http/https), and no
+//     request compression/encoding (gzip decoding is available).
+//   * http_exchange/http_get/http_post are hardwired to loopback 127.0.0.1;
+//     std:net provides net_connect_to(ipv4, port) for explicit addresses
+//     and this package provides a DNS resolver in pkg:http/dns.
+//   * Header/body sizes are bounded (HTTP_MAX_HEAD / HTTP_MAX_BODY and Limits)
+//     so a hostile peer cannot grow the arena without limit.
 //
 // Tasks: std:net suspends the calling task on would-block, so both the
 // server and the client work from the main flow or from a task.
